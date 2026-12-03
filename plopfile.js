@@ -1,5 +1,9 @@
 export default function (plop) {
 
+  plop.setHelper('eq', function (a, b) {
+    return a === b;
+  });
+
   plop.setHelper('copyrightYear', function () {
     return new Date().getFullYear();
   });
@@ -82,6 +86,7 @@ export default function (plop) {
         templateFiles: [
           'templates/rust-cli/.*/*/*/*',
           'templates/rust-cli/.*/*/*',
+          'templates/rust-cli/.*/*',
           'templates/rust-cli/**/.*',
           'templates/rust-cli/**/*'
         ]
@@ -114,6 +119,7 @@ export default function (plop) {
         templateFiles: [
           'templates/rust-lib/.*/*/*/*',
           'templates/rust-lib/.*/*/*',
+          'templates/rust-lib/.*/*',
           'templates/rust-lib/**/.*',
           'templates/rust-lib/**/*'
         ]
