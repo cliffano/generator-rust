@@ -7,21 +7,40 @@ jobs:
   build:
     runs-on: ubuntu-26.04
     steps:
+      # Check out the repository
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           set-safe-directory: $\{{ github.workspace }}
+      # Install the stable Rust toolchain with clippy and rustfmt
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           toolchain: stable
           components: clippy, rustfmt
+      # Install dependencies
       - run: make deps
+      # Run the CI build
       - run: make ci
+      # Upload the coverage report to Coveralls
       - uses: coverallsapp/github-action@648a8eb78e6d50909eff900e4ec85cab4524a45b # v2.3.6
         with:
           github-token: $\{{ secrets.GITHUB_TOKEN }}
           path-to-lcov: stage/gh-pages/coverage/lcov.info
+      # Publish the build reports and docs to GitHub Pages, except on pull requests
       - uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         if: github.event_name != 'pull_request'
         with:
           github_token: $\{{ secrets.{{github_token_prefix}}_GITHUB_TOKEN }}
           publish_dir: stage/gh-pages
+      # Upload the build output on failure, for investigation beyond the log output
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: build
+          path: |
+            stage/
+            !**/node_modules/
+            !**/.venv/
+            !stage/gh-pages/doc/debug/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 1

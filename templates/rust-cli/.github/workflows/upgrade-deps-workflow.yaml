@@ -7,13 +7,17 @@ jobs:
   build:
     runs-on: ubuntu-26.04
     steps:
+      # Check out the repository with a personal access token, so that the pushed changes can trigger workflows
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           token: $\{{ secrets.{{github_token_prefix}}_GITHUB_TOKEN }}
+      # Install the stable Rust toolchain
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           toolchain: stable
+      # Update Cargo.lock to the latest compatible dependency versions
       - run: cargo update
+      # Commit and push the changes
       - uses: cliffano/save-changes-action@422c9bac1b95ead2b5739382d7f6d18bc53aefa3 # v2.0.0
         with:
           message: "Upgrade dependencies to latest"

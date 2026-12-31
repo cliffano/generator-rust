@@ -13,15 +13,21 @@ jobs:
       id-token: write
     runs-on: ubuntu-26.04
     steps:
+      # Check out the repository
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Install the stable Rust toolchain with clippy and rustfmt
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           toolchain: stable
           components: clippy, rustfmt
+      # Install dependencies
       - run: make deps
+      # Lint, test, then package
       - run: make clean lint test package
+      # Get a short-lived crates.io token via trusted publishing
       - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
         id: auth
+      # Publish the crate to crates.io, using the exact versions in Cargo.lock
       - run: cargo publish --locked
         env:
           CARGO_REGISTRY_TOKEN: $\{{ steps.auth.outputs.token }}
